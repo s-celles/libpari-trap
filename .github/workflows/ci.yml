@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Linux (Ubuntu's libpari-dev)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install PARI and meson
+        run: sudo apt-get update && sudo apt-get install -y libpari-dev meson ninja-build
+      - run: meson setup build
+      - run: meson compile -C build
+      - run: meson test -C build --print-errorlogs
+
+  macos:
+    name: macOS (Homebrew's pari)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install PARI and meson
+        run: brew install pari meson ninja
+      - run: meson setup build -Dpari_prefix="$(brew --prefix pari)"
+      - run: meson compile -C build
+      - run: meson test -C build --print-errorlogs
+
+  windows:
+    name: Windows (MSYS2 UCRT64's pari)
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-meson
+            mingw-w64-ucrt-x86_64-ninja
+            mingw-w64-ucrt-x86_64-pari
+      - run: meson setup build
+      - run: meson compile -C build
+      - run: meson test -C build --print-errorlogs

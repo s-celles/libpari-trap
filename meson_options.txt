@@ -1,0 +1,2 @@
+option('pari_prefix', type: 'string', value: '',
+       description: 'Directory where PARI is installed (with include/ and lib/), if the C compiler does not find it')

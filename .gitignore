@@ -1,0 +1,31 @@
+################################################################################
+#                                                                              #
+#                              .gitignore                                      #
+#                                                                              #
+#  This file ignores EVERYTHING by default and explicitly includes only the    #
+#  files and directories required for the project.                             #
+#  To add an exception, use the "!" prefix before the path.                    #
+#                                                                              #
+################################################################################
+
+# === Global Ignore ===
+*
+
+# === Exceptions ===
+!.gitignore
+!LICENSE
+!README.md
+!CHANGELOG.md
+!justfile
+!meson.build
+!meson_options.txt
+
+!include/
+!include/*.h
+!src/
+!src/*.c
+!tests/
+!tests/*.c
+
+!.github/
+!.github/**
