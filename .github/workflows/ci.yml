@@ -34,22 +34,32 @@ jobs:
       - run: meson test -C build --print-errorlogs
 
   windows:
-    name: Windows (MSYS2 UCRT64's pari)
+    # libpari_trap must reach PARI's thread-local error trap (`iferr_env`)
+    # from outside libpari.dll. Windows cannot export a native TLS variable
+    # from a DLL, so this works only with a libpari built with emulated TLS,
+    # as PARI_jll's is (it exports `__emutls_v.iferr_env`). MSYS2's current
+    # libpari uses native TLS: no external trap can be built against it.
+    name: Windows (PARI_jll's libpari, MinGW gcc)
     runs-on: windows-latest
     defaults:
       run:
-        shell: msys2 {0}
+        shell: bash
     steps:
       - uses: actions/checkout@v7
-      - uses: msys2/setup-msys2@v2
+      - uses: actions/setup-python@v5
         with:
-          msystem: UCRT64
-          update: true
-          install: >-
-            mingw-w64-ucrt-x86_64-gcc
-            mingw-w64-ucrt-x86_64-meson
-            mingw-w64-ucrt-x86_64-ninja
-            mingw-w64-ucrt-x86_64-pari
-      - run: meson setup build
+          python-version: '3.x'
+      - run: pip install meson ninja
+      - name: Fetch PARI_jll and GMP_jll (x86_64-w64-mingw32)
+        run: |
+          mkdir -p pari
+          curl -fsSL -o pari.tar.gz https://github.com/JuliaBinaryWrappers/PARI_jll.jl/releases/download/PARI-v200.1900.100+0/PARI.v200.1900.100.x86_64-w64-mingw32.tar.gz
+          echo "ba938d8d5f3d3f817a9d6e42b8fab27a457ff63356bce528aa04c62f2c3d4b09  pari.tar.gz" | sha256sum -c
+          tar xzf pari.tar.gz -C pari
+          curl -fsSL https://github.com/JuliaBinaryWrappers/GMP_jll.jl/releases/download/GMP-v6.3.0+5/GMP.v6.3.0.x86_64-w64-mingw32-cxx11.tar.gz | tar xz -C pari
+          echo "PARI_PREFIX=$(cygpath -m "$PWD/pari")" >> "$GITHUB_ENV"
+          cygpath -w "$PWD/pari/bin" >> "$GITHUB_PATH"
+      - run: gcc --version && which gcc
+      - run: meson setup build -Dpari_prefix="$PARI_PREFIX"
       - run: meson compile -C build
       - run: meson test -C build --print-errorlogs

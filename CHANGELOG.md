@@ -21,8 +21,10 @@ major version follows the calling convention, `LIBPARI_TRAP_ABI_VERSION`.
   `_8`, `LIBPARI_TRAP_MAX_ARGS`) and `enum libpari_trap_status`
   (`LIBPARI_TRAP_OK`, `LIBPARI_TRAP_BAD_NARGS`).
 - A meson build, a C test suite (calls, errors, arities, and errors on
-  threads started with `pari_thread_start()`), and CI on Linux, macOS and
-  Windows (MSYS2).
+  threads started with `pari_thread_start()`), and CI on Linux (Ubuntu's
+  libpari), macOS (Homebrew's) and Windows (PARI_jll's libpari, which uses
+  emulated TLS: a Windows libpari with native TLS cannot export its error
+  trap, so no external trap works with it).
 
 This is the trampoline LibPARI.jl used to compile from
 `src/libpari_trap.c`, moved to its own repository. The binary interface is

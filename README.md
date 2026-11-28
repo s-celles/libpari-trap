@@ -66,9 +66,12 @@ meson install -C build
 With [`just`](https://just.systems): `just test`, `just install`, and so on.
 Set `PARI_PREFIX` if PARI is not where the compiler looks.
 
-On Windows (MinGW), the library is linked with `-shared-libgcc`. libpari
-reaches its thread-locals, the error trap included, through MinGW's emulated
-TLS from the shared libgcc, and libpari-trap must use the same runtime.
+On Windows (MinGW), libpari_trap needs a libpari built with **emulated
+TLS**, as `PARI_jll`'s is. PARI's error trap is a thread-local variable, and
+Windows cannot export a native TLS variable from a DLL. With a libpari built
+with native TLS, such as MSYS2's current package, no code outside
+`libpari.dll` can arm the trap. The library is linked with `-shared-libgcc`,
+to use the same emulated-TLS runtime as libpari.
 
 The Julia package `PARI_jll` ships a prebuilt `libpari_trap` built from this
 repository.
