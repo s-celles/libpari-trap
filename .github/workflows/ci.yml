@@ -51,14 +51,16 @@ jobs:
           python-version: '3.x'
       - run: pip install meson ninja
       - name: Fetch PARI_jll and GMP_jll (x86_64-w64-mingw32)
+        # Outside the source tree, which meson requires.
         run: |
-          mkdir -p pari
-          curl -fsSL -o pari.tar.gz https://github.com/JuliaBinaryWrappers/PARI_jll.jl/releases/download/PARI-v200.1900.100+0/PARI.v200.1900.100.x86_64-w64-mingw32.tar.gz
-          echo "ba938d8d5f3d3f817a9d6e42b8fab27a457ff63356bce528aa04c62f2c3d4b09  pari.tar.gz" | sha256sum -c
-          tar xzf pari.tar.gz -C pari
-          curl -fsSL https://github.com/JuliaBinaryWrappers/GMP_jll.jl/releases/download/GMP-v6.3.0+5/GMP.v6.3.0.x86_64-w64-mingw32-cxx11.tar.gz | tar xz -C pari
-          echo "PARI_PREFIX=$(cygpath -m "$PWD/pari")" >> "$GITHUB_ENV"
-          cygpath -w "$PWD/pari/bin" >> "$GITHUB_PATH"
+          pari="$RUNNER_TEMP/pari"
+          mkdir -p "$pari"
+          curl -fsSL -o "$RUNNER_TEMP/pari.tar.gz" https://github.com/JuliaBinaryWrappers/PARI_jll.jl/releases/download/PARI-v200.1900.100+0/PARI.v200.1900.100.x86_64-w64-mingw32.tar.gz
+          echo "ba938d8d5f3d3f817a9d6e42b8fab27a457ff63356bce528aa04c62f2c3d4b09  $RUNNER_TEMP/pari.tar.gz" | sha256sum -c
+          tar xzf "$RUNNER_TEMP/pari.tar.gz" -C "$pari"
+          curl -fsSL https://github.com/JuliaBinaryWrappers/GMP_jll.jl/releases/download/GMP-v6.3.0+5/GMP.v6.3.0.x86_64-w64-mingw32-cxx11.tar.gz | tar xz -C "$pari"
+          echo "PARI_PREFIX=$(cygpath -m "$pari")" >> "$GITHUB_ENV"
+          cygpath -w "$pari/bin" >> "$GITHUB_PATH"
       - run: gcc --version && which gcc
       - run: meson setup build -Dpari_prefix="$PARI_PREFIX"
       - run: meson compile -C build
