@@ -1,5 +1,5 @@
 project('libpari-trap', 'c',
-  version: '1.0.0',
+  version: '0.1.0',
   license: 'GPL-2.0-or-later',
   meson_version: '>= 0.60',
   default_options: ['warning_level=2', 'buildtype=release'])
@@ -38,7 +38,7 @@ libpari_trap = shared_library('pari_trap', 'src/libpari_trap.c',
   link_args: link_args,
   build_rpath: pari_rpath,
   version: meson.project_version(),
-  soversion: '1',
+  soversion: '0',
   install: true)
 
 install_headers('include/libpari_trap.h')

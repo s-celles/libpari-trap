@@ -5,11 +5,12 @@ All notable changes to libpari-trap are documented in this file.
 The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). The
-major version follows the calling convention, `LIBPARI_TRAP_ABI_VERSION`.
+calling convention has its own number, `LIBPARI_TRAP_ABI_VERSION`, which a
+caller loading the library checks; it changes whenever that convention does.
 
 ## [Unreleased]
 
-## [1.0.0]
+## [0.1.0]
 
 ### Added
 
@@ -31,5 +32,5 @@ This is the trampoline LibPARI.jl used to compile from
 the same; an out-of-range `nargs` is now reported as
 `LIBPARI_TRAP_BAD_NARGS` instead of being ignored.
 
-[Unreleased]: https://github.com/s-celles/libpari-trap/compare/v1.0.0...HEAD
-[1.0.0]: https://github.com/s-celles/libpari-trap/releases/tag/v1.0.0
+[Unreleased]: https://github.com/s-celles/libpari-trap/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/s-celles/libpari-trap/releases/tag/v0.1.0
